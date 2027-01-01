@@ -191,6 +191,19 @@ button.all{font-size:14px}
 .cog circle{fill:#17140f;stroke:none}
 .limit .fine{color:#8dffb0}.limit .over{color:#ff8a7a;font-weight:bold}
 .limit .pull{font-size:13px;opacity:.8}
+/* a drawing on every button */
+#map::before,#board-rank::before,#help::before,#music::before,#settings::before,#undo::before,#reset::before,#hint::before,#oil::before{content:'';display:inline-block;width:1.15em;height:1.15em;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;vertical-align:-.2em;margin-inline-end:5px}
+#map{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3%206l6-3%206%203%206-3v15l-6%203-6-3-6%203zM9%203v15M15%206v15'%2F%3E%3C%2Fsvg%3E")}
+#board-rank{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M7%203h10v6a5%205%200%2001-10%200zM7%205H3c0%204%202%205%204%205M17%205h4c0%204-2%205-4%205M12%2014v4M8%2021h8l-1-3H9z'%2F%3E%3C%2Fsvg%3E")}
+#help{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'9.5'%2F%3E%3Cpath%20d%3D'M9.2%209.3c.3-3.4%205.8-3.2%205.6%200-.1%201.8-2.8%202-2.8%204M12%2017.2v.1'%2F%3E%3C%2Fsvg%3E")}
+#music{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M9%2018V5l11-2v13'%2F%3E%3Ccircle%20cx%3D'6'%20cy%3D'18'%20r%3D'3'%2F%3E%3Ccircle%20cx%3D'17'%20cy%3D'16'%20r%3D'3'%2F%3E%3C%2Fsvg%3E")}
+#settings{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'3'%2F%3E%3Cpath%20d%3D'M12%202v3M12%2019v3M2%2012h3M19%2012h3M4.9%204.9L7%207M17%2017l2.1%202.1M19.1%204.9L17%207M7%2017l-2.1%202.1'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'7'%2F%3E%3C%2Fsvg%3E")}
+#undo{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M15%205l5%205-5%205M20%2010H10a6%206%200%20000%2012h3'%2F%3E%3C%2Fsvg%3E")}
+#reset{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2012a8%208%200%20108-8c-3%200-5%201.5-6.500%203.500M5%202v6h6'%2F%3E%3C%2Fsvg%3E")}
+#hint{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M9%2017h6M10%2021h4M8.5%2014c-5-4-2.500-11%203.500-11s8.500%207%203.500%2011l-.500%203h-6z'%2F%3E%3C%2Fsvg%3E")}
+#oil{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2.4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%203c4%205.500%206%208.500%206%2011.500a6%206%200%2001-12%200C6%2011.500%208%208.500%2012%203z'%2F%3E%3C%2Fsvg%3E")}
+#undo,#oil,#reset,#hint{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15}
+#undo::before,#oil::before,#reset::before,#hint::before{width:24px;height:24px;margin:0}
 </style>
 </head>
 <body>
@@ -198,13 +211,13 @@ button.all{font-size:14px}
 <main>
 <button id="music" class="corner">מוזיקה</button><button id="settings" class="corner">הגדרות</button>
 <h1>הכספת</h1>
-<div class="row" id="hud"><button id="map">שלבים</button><span id="title"></span><span id="alarms"></span><button id="help" aria-label="איך משחקים">?</button><button id="board-rank">דירוג</button></div>
+<div class="row" id="hud"><button id="map">שלבים</button><span id="title"></span><span id="alarms"></span><button id="help" aria-label="איך משחקים">עזרה</button><button id="board-rank">דירוג</button></div>
 <div id="safe"><svg id="board"></svg><div id="light"></div><div id="door"><i></i><i></i><i></i><b></b></div></div>
 <div id="msg" role="status"></div>
 <div id="tray" class="row"></div>
 <div class="row">
 <button id="undo">ביטול מהלך</button>
-<button id="oil">טיפת שמן</button>
+<button id="oil" style="display:none">טיפת שמן</button>
 <button id="reset">מהתחלה</button>
 <button id="hint">רמז (עולה ★)</button>
 <button id="go" class="gold">הפעל</button>
@@ -655,7 +668,7 @@ $('hint').onclick=()=>{
 /* a small button that turns a rod */
 function rotators(){
   if(L.mode!=='build')return;
-  for(const c in placed)if(placed[c].t!=='G')boardEl(c).insertAdjacentHTML('beforeend','<g data-rot="'+c+'" role="button" aria-label="סיבוב"><rect x="-2" y="12" width="49" height="35" rx="7" fill="#f0d28a" stroke="#1c1408" stroke-width="3"/><text x="22" y="37" text-anchor="middle" font-size="19" font-weight="bold" fill="#1c1408" direction="rtl">סובב</text></g>');
+  for(const c in placed)if(placed[c].t!=='G')boardEl(c).insertAdjacentHTML('beforeend','<g data-rot="'+c+'" role="button" aria-label="סיבוב"><rect x="-2" y="-2" width="49" height="49" rx="7" fill="#f0d28a" stroke="#1c1408" stroke-width="3"/><g transform="translate(22 16) scale(.62)" fill="none" stroke="#1c1408" stroke-width="5" stroke-linecap="round"><path d="M-13 8A15 15 0 1 1 13 8"/><path d="M4 7L14 10L18 0"/></g><text x="22" y="42" text-anchor="middle" font-size="16" font-weight="bold" fill="#1c1408" direction="rtl">סובב</text></g>');
 }
 
 /* 2: direction arrows while building (all levels) */
