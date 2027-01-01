@@ -24,7 +24,7 @@ button:disabled{opacity:.35;cursor:default}
 #safe{position:relative;margin-top:10px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#6d6a64,#2a2825 40%,#46433e);box-shadow:0 16px 40px #000c,inset 0 2px #fff3;perspective:900px;direction:ltr}
 #board{display:block;width:100%;max-height:52vh;border-radius:10px;background:#141210}
 #safe.alarm{animation:alarm .25s 4}
-@keyframes alarm{50%{box-shadow:0 0 45px #ff3b22,inset 0 0 30px #ff3b2266;transform:translateX(5px)}}
+@keyframes alarm{50%{box-shadow:0 0 45px #ff3b22,inset 0 0 30px #ff3b2266;translate:5px 0}}
 .spin{animation:spinup .96s cubic-bezier(.33,0,.67,.33) var(--w) forwards,spin 2.4s linear calc(var(--w) + .96s) infinite}
 @keyframes spinup{to{transform:rotate(calc(var(--d)*72deg))}}
 @keyframes spin{from{transform:rotate(calc(var(--d)*72deg))}to{transform:rotate(calc(var(--d)*432deg))}}
@@ -149,8 +149,14 @@ main{position:relative}
 body.big button{font-size:19px}body.big #msg,body.big dialog{font-size:21px}body.big .corner{font-size:16px}
 body.calm #bg *,body.calm .dust,body.calm #lamp{animation:none}
 body.calm #safe{animation:none;scale:1}
-@media (max-width:500px){body{padding-inline:2px}#safe{padding:3px}#door,#light{inset:3px}#board{max-height:max(260px,calc(100dvh - 305px))}}
+@media (max-width:500px){body{padding-inline:2px}#safe{padding:3px}#door,#light{inset:3px}#board{max-height:max(260px,calc(100dvh - 330px))}}
 body{overflow-x:hidden}
+body{perspective:1200px}
+#safe{transform:perspective(1100px) rotateX(17deg);transform-origin:50% 60%;border-bottom:12px solid #17151200;box-shadow:0 14px 0 #23211d,0 18px 0 #17151280,0 36px 40px #000c,inset 0 2px #fff3}
+@media (max-width:500px){#safe{transform:perspective(900px) rotateX(11deg);border-bottom-width:0;margin-bottom:10px}}
+.slot svg{filter:drop-shadow(0 5px 3px #000a)}
+#msg{position:relative;margin-top:26px}
+@media (max-width:500px){#msg{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -359,7 +365,8 @@ const store=()=>{try{localStorage.setItem('vault',JSON.stringify(save))}catch(e)
 let n=0,L,placed,queue,held,sel,removed,hist,alarms=0,busy=false,oiling=false,timers=[],fresh=null;
 
 let audio;
-function beep(f,d=.06,type='square',at=0,v=.04){try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(Math.max(.0001,v*(save.vol??1)),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)}catch(e){}}
+let away=false;
+function beep(f,d=.06,type='square',at=0,v=.04){if(away||document.hidden)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(Math.max(.0001,v*(save.vol??1)),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)}catch(e){}}
 
 /* particles */
 let bits=[],ticking=false;
@@ -392,12 +399,33 @@ const defs=`<defs>
 <radialGradient id="iron" gradientUnits="userSpaceOnUse" cx="-15" cy="-18" r="75"><stop offset="0" stop-color="#e8ecef"/><stop offset=".5" stop-color="#8c949b"/><stop offset="1" stop-color="#3d4348"/></radialGradient>
 <radialGradient id="brass" gradientUnits="userSpaceOnUse" cx="-15" cy="-18" r="75"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#c3953f"/><stop offset="1" stop-color="#6b4a16"/></radialGradient>
 <radialGradient id="rusty" gradientUnits="userSpaceOnUse" cx="-15" cy="-18" r="75"><stop offset="0" stop-color="#c78355"/><stop offset=".5" stop-color="#7c4526"/><stop offset="1" stop-color="#351c0f"/></radialGradient>
-<radialGradient id="red" gradientUnits="userSpaceOnUse" cx="-8" cy="-10" r="34"><stop offset="0" stop-color="#ff9a80"/><stop offset="1" stop-color="#7c1d12"/></radialGradient></defs>`;
-function gear(mat,odd,spin){return `<g ${spin}><g transform="rotate(${odd?18:0}) scale(.94)"><path d="${GEAR}" fill="url(#${mat})" stroke="#0a0a0a" stroke-width="2"/><circle r="29" fill="none" stroke="#0006" stroke-width="5"/>${[0,72,144,216,288].map(a=>`<circle r="7" cy="-20" transform="rotate(${a})" fill="#141210"/>`).join('')}<circle r="9" fill="url(#${mat})" stroke="#000" stroke-width="2"/></g></g>`}
+<radialGradient id="red" gradientUnits="userSpaceOnUse" cx="-8" cy="-10" r="34"><stop offset="0" stop-color="#ff9a80"/><stop offset="1" stop-color="#7c1d12"/></radialGradient><radialGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+/* 3D look: every part has a drop shadow, darker side layers and a lit top face.
+   The layers are shifted outside the spinning group, so the thickness always points down. */
+const DEPTH=11;
+const layers=(face,side,shadow)=>'<g opacity=".5" transform="translate(7 '+(DEPTH+7)+')">'+shadow+'</g>'+
+  [DEPTH,DEPTH*.75,DEPTH*.5,DEPTH*.25].map((dy,i)=>'<g transform="translate(0 '+dy+')" style="filter:brightness('+(.34+i*.07)+')">'+side+'</g>').join('')+face;
+function gear(mat,odd,spin){
+  const turn=inner=>'<g '+spin+'><g transform="rotate('+(odd?18:0)+') scale(.94)">'+inner+'</g></g>';
+  const solid=turn('<path d="'+GEAR+'" fill="url(#'+mat+')" stroke="#000" stroke-width="2"/>');
+  const face=turn('<path d="'+GEAR+'" fill="url(#'+mat+')" stroke="#fff9" stroke-width="1.5"/><circle r="31" fill="none" stroke="#0007" stroke-width="7"/><circle r="27" fill="none" stroke="#fff5" stroke-width="2"/>'+
+    [0,72,144,216,288].map(x=>'<g transform="rotate('+x+')"><circle cy="-20" r="7.5" fill="#fff6"/><circle cy="-21.5" r="7" fill="#0d0b09"/></g>').join('')+
+    '<circle r="11" fill="#0008" cy="3"/><circle r="10" fill="url(#'+mat+')" stroke="#000" stroke-width="1.5"/>');
+  return layers(face+'<ellipse pointer-events="none" cx="-13" cy="-18" rx="24" ry="13" transform="rotate(-35 -13 -18)" fill="url(#shine)"/>',solid,turn('<path d="'+GEAR+'" fill="#000"/>'));
+}
 function rod(p,mat,live){const ends=PORTS[p.t](p.r).map(d=>STEP[d].map(v=>v*50));const path=`M${ends[0]} L0 0 L${ends[1]}`;
-  return `<path d="${path}" fill="none" stroke="#0a0a0a" stroke-width="27" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="url(#${mat})" stroke-width="22" stroke-linejoin="round"/>`+
-  (live?`<path d="${path}" class="flow" style="--d:${live.d};animation-delay:${live.w}" fill="none" stroke="#fff3bd" stroke-width="5" stroke-dasharray="10 14"/>`:'')+`<circle r="15" fill="url(#${mat})" stroke="#0a0a0a" stroke-width="3"/><circle r="5" fill="#222"/>`}
-const piece=(p,mat)=>p.t==='G'?gear(mat||'iron',0,''):p.t==='X'?'<rect x="-40" y="-40" width="80" height="80" rx="8" fill="url(#rusty)" stroke="#000" stroke-width="3"/>'+[[-27,-27],[27,-27],[-27,27],[27,27]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#2a160b"/>`).join(''):rod(p,mat||'brass');
+  const line=(color,w,extra='')=>'<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linejoin="round" '+extra+'/>';
+  const body=line('#0a0a0a',27)+line('url(#'+mat+')',23)+'<circle r="17" fill="url(#'+mat+')" stroke="#0a0a0a" stroke-width="3"/>';
+  const face=body+line('#fff',5,'transform="translate(-2 -5)" opacity=".4"')+(live?line('#fff3bd',5,'class="flow" style="--d:'+live.d+';animation-delay:'+live.w+'" stroke-dasharray="10 14"'):'')+
+    '<circle r="10" cy="2" fill="#0007"/><circle r="8" fill="url(#'+mat+')" stroke="#000"/><circle r="3" cx="-2" cy="-3" fill="#fff8"/>';
+  return layers(face,body,line('#000',27)+'<circle r="17"/>');
+}
+function block(){
+  const plate='<rect x="-39" y="-42" width="78" height="76" rx="10" fill="url(#rusty)" stroke="#000" stroke-width="2"/>';
+  return layers(plate+'<path d="M-33 26V-30q0-6 6-6H27" fill="none" stroke="#ffd0a8" stroke-width="3" opacity=".6"/>'+
+    [[-25,-28],[25,-28],[-25,20],[25,20]].map(([x,y])=>'<circle cx="'+x+'" cy="'+(y+2)+'" r="7" fill="#0007"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="url(#rusty)"/><circle cx="'+(x-2)+'" cy="'+(y-2)+'" r="2" fill="#ffe0c2"/>').join(''),plate,plate);
+}
+const piece=(p,mat)=>p.t==='G'?gear(mat||'iron',0,''):p.t==='X'?block():rod(p,mat||'brass');
 const icon=t=>`<svg viewBox="-56 -56 112 112">${defs.replace(/id="/g,'id="')}${piece({t,r:0})}</svg>`;
 
 function draw(res){
@@ -405,7 +433,7 @@ function draw(res){
   let h=defs,top='';
   for(let c=0;c<L.w*L.h;c++){
     const x=c%L.w*100+50,y=Math.floor(c/L.w)*100+50,odd=(c%L.w+Math.floor(c/L.w))%2;
-    h+=`<g transform="translate(${x} ${y})" data-c="${c}" style="cursor:pointer"><rect x="-48" y="-48" width="96" height="96" rx="10" fill="${odd?'#211e1a':'#272420'}" stroke="#000"/><circle r="3" fill="#4a443a"/>`;
+    h+=`<g transform="translate(${x} ${y})" data-c="${c}" style="cursor:pointer"><rect x="-48" y="-48" width="96" height="96" rx="10" fill="#050403"/><rect x="-46" y="-46" width="92" height="90" rx="9" fill="${odd?'#27231e':'#2f2b26'}"/><path d="M-40 43H40q5 0 5-6V-38" fill="none" stroke="#ffffff26" stroke-width="3"/><path d="M-45 36V-38q0-6 6-7H38" fill="none" stroke="#000" stroke-width="4"/><circle r="3" fill="#4a443a"/>`;
     if(L.tables.includes(c))h+='<circle r="45" fill="none" stroke="#5fb3a8" stroke-width="3" stroke-dasharray="52 18"/><path d="M38 -31l10 2-2-11z" fill="#5fb3a8"/>';
     if(L.magnets.includes(c))h+='<path d="M-26 22V-4a26 26 0 0 1 52 0V22H10V-4a10 10 0 0 0-20 0V22Z" fill="#b3261e" stroke="#000" stroke-width="3"/><path d="M-26 10h16v14h-16zM10 10h16v14H10z" fill="#d8dde0"/>';
     const pin=(L.pins||{})[c];
@@ -674,7 +702,7 @@ function fly(from,c,svg){
   f.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.7)'},{transform:'translate('+dx*.4+'px,'+(dy*.4-70)+'px) scale(1.5) rotate(140deg)',offset:.55},{transform:'translate(0,0) scale(1) rotate(360deg)'}],{duration:420,easing:'cubic-bezier(.5,0,.8,.6)'}).onfinish=()=>{
     f.remove();piece.style.visibility='';
     const [x,y]=center(c);burst(x,y,20,['#b8a47c','#e8d7ae'],3,.06,2.5);beep(1700,.03,'square',0,.07);beep(75,.16,'sine',.01,.16);
-    $('safe').animate([{transform:'translateY(0)'},{transform:'translateY(5px)'},{transform:'translateY(-2px)'},{transform:'translateY(0)'}],{duration:180});
+    $('safe').animate([{translate:'0 0'},{translate:'0 5px'},{translate:'0 -2px'},{translate:'0 0'}],{duration:180});
   };
 }
 const baseClick=$('board').onclick;
@@ -794,10 +822,24 @@ $('settings').onclick=()=>{
 };
 applySettings();
 
+/* silence outside the game: another tab, another window, another app or a locked screen */
+function setAway(v){
+  away=v;
+  if(!audio)return;
+  if(v){clearInterval(musicTimer);musicTimer=null;audio.suspend()}
+  else audio.resume().then(()=>{if(!away&&!musicTimer)music()}).catch(()=>{});
+}
+addEventListener('blur',()=>setAway(true));
+addEventListener('focus',()=>setAway(false));
+addEventListener('pagehide',()=>setAway(true));
+addEventListener('pageshow',()=>setAway(document.hidden));
+document.addEventListener('visibilitychange',()=>setAway(document.hidden));
+addEventListener('pointerdown',()=>{if(away&&!document.hidden)setAway(false)});
+
 /* metal sounds */
 function clank(strength=1){
   [410,1130,1870,2960].forEach((f,i)=>beep(f*(.96+Math.random()*.08),.28-i*.05,i?'sine':'square',0,.035*strength/(i+1)));
-  try{const len=audio.sampleRate*.06,buf=audio.createBuffer(1,len,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len)**3;
+  if(!away)try{const len=audio.sampleRate*.06,buf=audio.createBuffer(1,len,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len)**3;
     const src=audio.createBufferSource(),g=audio.createGain(),hp=audio.createBiquadFilter();src.buffer=buf;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.16*strength*(save.vol??1);src.connect(hp).connect(g).connect(audio.destination);src.start()}catch(e){}
 }
 const clickBeforeSound=$('board').onclick;
