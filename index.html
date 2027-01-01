@@ -501,7 +501,7 @@ const say=t=>$('msg').textContent=t;
 const usedCount=()=>L.mode==='build'?Object.keys(placed).length:Object.keys(L.start).length-Object.keys(placed).length;
 const snapshot=()=>hist.push(JSON.stringify({placed,queue,held,removed}));
 function stopRun(){timers.forEach(clearTimeout);timers=[];busy=false;bits=[];$('safe').className='';$('flash').className=''}
-function load(i){stopRun();n=i;L=LEVELS[i];placed=JSON.parse(JSON.stringify(L.start));queue=L.queue;held='';sel=null;removed=[];hist=[];alarms=0;oiling=false;fresh=null;if(L.tip&&window.showNew)showNew(L.tip);say(L.tip||!i?TIPS[L.tip]:'כספת חדשה. תכננו לפני שאתם מניחים.');render()}
+function load(i){stopRun();n=i;L=LEVELS[i];placed=JSON.parse(JSON.stringify(L.start));queue=L.queue;held='';sel=null;removed=[];hist=[];alarms=0;oiling=false;fresh=null;if(i<3&&L.tip&&window.showNew)showNew(L.tip);say(i<3&&(L.tip||!i)?TIPS[L.tip]:'כספת חדשה. תכננו לפני שאתם מניחים.');render()}
 // the hold slot: store the selected part, or pick the stored one up
 function keep(){
   if(busy)return;
@@ -646,9 +646,9 @@ function rotators(){
   for(const c in placed)if(placed[c].t!=='G')boardEl(c).insertAdjacentHTML('beforeend','<g data-rot="'+c+'" role="button" aria-label="סיבוב"><rect x="-2" y="12" width="49" height="35" rx="7" fill="#f0d28a" stroke="#1c1408" stroke-width="3"/><text x="22" y="37" text-anchor="middle" font-size="19" font-weight="bold" fill="#1c1408" direction="rtl">סובב</text></g>');
 }
 
-/* 2: direction arrows while building (levels 1-7) */
+/* 2: direction arrows while building (all levels) */
 function arrows(){
-  if(n>=7||busy)return;
+  if(busy)return;
   const res=run(L,placed,removed);
   for(const c in res.dirs){
     if(+c===L.m||+c===L.l)continue;
@@ -665,10 +665,9 @@ document.body.append(hand);
 function point(el,text){const r=el.getBoundingClientRect();hand.style.display='block';hand.style.left=r.x+r.width/2-17+'px';hand.style.top=r.y+r.height*.6+'px';hand.lastChild.textContent=text}
 function guideHand(){
   hand.style.display='none';
-  if((n>2&&!L.tip)||mode!=='campaign'||save.stars[n]||busy||$('dlg').open)return;
+  if(n>2||mode!=='campaign'||save.stars[n]||busy||$('dlg').open)return;
   if(L.mode==='remove'){const next=L.answer.find(c=>placed[c]);if(next!==undefined&&usedCount()<2)point(boardEl(next),'פרקו את זה');else if(next===undefined)point(boardEl(L.m),'לחצו להפעלה');return}
   if(L.oil&&L.oilCell!==null&&!removed.length)return oiling?point(boardEl(L.oilCell),'טפטפו כאן'):point($('oil'),'קודם שמן');
-  if(n>2&&Object.keys(placed).length>=3)return;
   const ans=L.answer,fits=(c,p)=>ans[c]&&ans[c].t===p.t;
   if(Object.entries(placed).some(([c,p])=>!fits(c,p)))return point($('undo'),'טעות קטנה. לחצו כאן');
   const turn=Object.entries(placed).find(([c,p])=>p.t!=='G'&&p.r!==ans[c].r%(p.t==='I'?2:4));
@@ -784,7 +783,7 @@ render=function(res){
   if(res)return;
   for(const c of emptyPins())boardEl(c).insertAdjacentHTML('beforeend','<path class="wanted" pointer-events="none" d="'+GEAR+'" transform="scale(.8)" fill="#b79cff33" stroke="#e3d6ff" stroke-width="5" stroke-dasharray="9 7"/>'+label('שימו כאן','#5b3fb0'));
   const now=run(L,placed,removed);
-  for(const c in L.pins)if(now.dirs[c]!==undefined&&now.dirs[c]!==L.pins[c])boardEl(c).insertAdjacentHTML('beforeend',label('הפוך!','#a32f22'));
+  for(const c in L.pins)if(now.dirs[c]!==undefined&&now.dirs[c]!==L.pins[c])boardEl(c).insertAdjacentHTML('beforeend','<g pointer-events="none"><rect x="-9" y="16" width="55" height="28" rx="14" fill="#a32f22" stroke="#fff" stroke-width="2"/><text x="18" y="36" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff" direction="rtl">הפוך!</text></g>');
 };
 const goBeforePins=$('go').onclick;
 $('go').onclick=()=>{
@@ -811,8 +810,8 @@ render=function(res){
   const now=run(L,placed,removed);
   if(emptyPins().length)say('חסר חלק על העיגול הסגול.');
   else if(now.why==='open')say('המנעול עוד לא מחובר למנוע.');
-  /* the first seven vaults also say why it will fail; later the player works it out */
-  else if(n<7&&!now.ok)say(HELP[now.why]||HELP.pin);
+  /* the first three vaults also say why it will fail; later the player works it out */
+  else if(n<3&&!now.ok)say(HELP[now.why]||HELP.pin);
   else say('מחובר! לחצו על הגלגל האדום כדי להפעיל.');
 };
 
