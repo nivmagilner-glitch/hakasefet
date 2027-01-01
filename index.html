@@ -167,6 +167,18 @@ main{overflow-x:clip;min-width:0}
 #bg,#flash,#lamp{max-width:100%}
 .wanted{animation:wanted 1.2s ease-in-out infinite}
 @keyframes wanted{50%{opacity:.35}}
+#list{margin:8px 0 4px;text-align:start}
+#list.full{max-height:min(320px,45vh);overflow-y:auto}
+.player{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;margin-bottom:3px;border-radius:8px;background:#ffffff0d;content-visibility:auto;contain-intrinsic-size:34px}
+.player i{font-style:normal;min-width:34px;font-size:13px;opacity:.75}
+.player span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player .face{width:28px;height:28px;flex:none;border-radius:50%;box-shadow:0 0 0 1.5px #b8903f}
+.player.me{position:relative;z-index:2;background:linear-gradient(#f0d28a,#a87a2c);color:#1c1408;font-weight:bold}
+.player.me i{opacity:1}
+.gap{text-align:center;line-height:12px;height:14px;opacity:.6}
+.note{display:block;opacity:.6;font-size:12px}
+button.all{font-size:14px}
+@media (max-height:700px){.player{height:28px;font-size:14px}.player .face{width:23px;height:23px}}
 </style>
 </head>
 <body>
@@ -985,6 +997,79 @@ win=function(){
 /* small touches on the tray and the rotate button */
 $('tray').addEventListener('click',()=>{tooth(0,1.2);voice({f:520,to:760,dur:.07,gain:.04})});
 $('board').addEventListener('click',e=>{if(e.target.closest('[data-rot]'))[0,.05,.1].forEach(t=>tooth(t,1.3))},true);
+
+/* ---- the ranking: 1,000 made-up players with drawn profile pictures ---- */
+const PLAYERS=(()=>{
+  let s=20250;const r=n=>(s=(s*48271)%2147483647)%n;
+  const men='נועם איתי עומר יונתן דניאל אורי עידו רון תומר אלון גיא ניר שחר יובל אסף אמיר עמית ליאור אריאל מתן רועי אבי משה יוסי דוד אלעד ברק עידן נדב אייל בועז גלעד טל'.split(' ');
+  const women='נועה תמר מאיה יעל שירה אביגיל טליה רוני ליה עדי הילה מיכל שני אדוה נטע גלי ענבר דנה קרן אורית סיון לירון הדס אפרת רותם כרמל שקד יסמין מור אלה'.split(' ');
+  const last='כהן לוי מזרחי פרץ ביטון דהן אברהם פרידמן אזולאי מלכה כץ יוסף דוד עמר אוחיון חדד גבאי בן־דוד אדלר לוין טל קליין חזן משה אשכנזי נחום שרון ברק אלבז רוזנברג שפירא גולן סויסה אטיאס וקנין הראל סגל שחר זיו ארד'.split(' ');
+  const odd=['צפרדע עם כובע','המלפפון הסודי','דוקטור בורג','סבתא טורבו','חתול בחליפה','הפיתה המעופפת','אדון קרקר','קוסם המקרר','הגרב האבודה','קפטן חומוס','ינשוף בפיג׳מה','הברווז ההנדסי'];
+  const names=new Set(),list=[];
+  while(list.length<988){
+    const female=r(2)===0,pool=female?women:men,name=pool[r(pool.length)]+' '+last[r(last.length)];
+    if(!names.has(name)){names.add(name);list.push({name,female,seed:r(1e6)})}
+  }
+  odd.forEach((name,i)=>list.splice(3+i*79+r(40),0,{name,female:false,odd:true,seed:r(1e6)}));
+  // a steep curve: a few champions at the top, many close together further down
+  list.forEach((p,i)=>p.score=Math.round((16000*Math.pow(1-i/1000,3)+40)/5)*5);
+  return list;
+})();
+
+/* a small portrait drawn from the player's number */
+function avatar(p){
+  let s=p.seed+7;const r=n=>(s=(s*48271)%2147483647)%n,pick=a=>a[r(a.length)];
+  const bg=pick(['#3f5c6b','#6b4a3f','#4b5a3a','#57436b','#6b5a2f','#2f5f57','#70404e','#3d4a70']);
+  const skin=pick(['#f1c9a5','#dca57c','#c08a62','#8f5f41','#f6d7bd']),hair=pick(['#1d1512','#3b2416','#6e4524','#a56a2c','#c9a566','#8c8c90']),cloth=pick(['#20242c','#2e3b33','#3b2a2a','#d8cfbd','#27364a']);
+  let h='<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="'+bg+'"/>';
+  if(p.female&&r(4))h+='<path d="M9 31V17a11 11 0 0 1 22 0v14q-4 2-6-2H15q-2 4-6 2Z" fill="'+hair+'"/>';
+  h+='<path d="M7 38q2-10 13-10t13 10a20 20 0 0 1-26 0Z" fill="'+cloth+'"/><rect x="17" y="23" width="6" height="7" fill="'+skin+'"/><ellipse cx="20" cy="18" rx="8.5" ry="9.5" fill="'+skin+'"/>';
+  const style=r(3);
+  h+=style===0?'<path d="M11 18Q9 7 20 7t9 11q-3-6-9-6t-9 6Z" fill="'+hair+'"/>':style===1?'<path d="M11.5 16q0-10 9-9.500 9 0 8.5 10l-3-5q-7 3-14.500 0Z" fill="'+hair+'"/>':'<path d="M11 17q0-11 9-11t9 11l-2-3H13Z" fill="'+hair+'"/>';
+  h+='<circle cx="16.5" cy="18.500" r="1.200" fill="#1c1410"/><circle cx="23.5" cy="18.500" r="1.200" fill="#1c1410"/><path d="M17 23q3 2 6 0" fill="none" stroke="#7a3f30" stroke-width="1.200"/>';
+  if(!p.female&&r(3)===0)h+='<path d="M12 20q0 11 8 11t8-11q-2 5-4 4-4-2-8 0-2 1-4-4Z" fill="'+hair+'"/>';
+  if(r(4)===0)h+='<g fill="none" stroke="#e9e2d0" stroke-width="1"><circle cx="16.5" cy="18.500" r="3.200"/><circle cx="23.5" cy="18.500" r="3.200"/><path d="M19.700 18.500h.600"/></g>';
+  if(p.odd)h+='<path d="M10 10h20M14 10V3h12v7" fill="#17130f" stroke="#17130f" stroke-width="3"/><path d="M14 8h12" stroke="#c0392b" stroke-width="2"/>';
+  return h+'</svg>';
+}
+
+/* standings with the player in it; rank() is the player's place, starting at 1 */
+const standings=score=>{const me={name:save.name||'אתם',score,me:true,female:false,seed:424242},i=PLAYERS.findIndex(p=>p.score<=score),all=PLAYERS.slice();all.splice(i<0?all.length:i,0,me);return all};
+const rank=all=>all.findIndex(p=>p.me)+1;
+function row(p,place){
+  const e=document.createElement('div');e.className='player'+(p.me?' me':'');
+  e.innerHTML='<i></i>'+avatar(p)+'<span></span><b></b>';
+  e.children[0].textContent=place;e.children[2].textContent=p.name;e.children[3].textContent=p.score.toLocaleString('he-IL');
+  return e;
+}
+ranking=function(before,stars,text,[label,next]){
+  const d=$('dlg'),now=standings(save.score),place=rank(now),old=rank(standings(before)),total=now.length;
+  d.innerHTML='<h2>דירוג הפורצים</h2><div id="stars">'+[...stars].map(x=>'<span>'+x+'</span>').join('')+'</div><p></p><div id="list"></div><small class="note">משחק: כל השחקנים בדירוג מדומים</small><div class="row"><button class="all">כל הדירוג</button><button class="gold"></button></div>';
+  d.querySelector('p').textContent=(text?text+' · ':'')+'מקום '+place.toLocaleString('he-IL')+' מתוך '+total.toLocaleString('he-IL');
+  const list=d.querySelector('#list');
+  // on a short screen show fewer neighbours
+  const side=innerHeight<620?1:2,top=innerHeight<540?1:3;
+  const from=Math.max(top,place-1-side),to=Math.min(total,place+side);
+  for(let i=0;i<top;i++)list.append(row(now[i],i+1));
+  if(from>top)list.insertAdjacentHTML('beforeend','<div class="gap">⋯</div>');
+  for(let i=from;i<to;i++)list.append(row(now[i],i+1));
+  const mine=list.querySelector('.me');
+  if(old!==place&&!save.calm){
+    const up=old>place;
+    mine.animate([{transform:'translateY('+(up?110:-110)+'px) scale(1.06)',opacity:.3},{transform:'none',opacity:1}],{duration:1300,delay:350,easing:'cubic-bezier(.3,.7,.2,1.15)',fill:'backwards'});
+    const t0=performance.now()+350,step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1300));mine.firstChild.textContent=Math.round(old+(place-old)*k);if(k<1&&d.open)requestAnimationFrame(step)};
+    requestAnimationFrame(step);
+  }
+  const [allButton,nextButton]=d.querySelectorAll('.row button');
+  nextButton.textContent=label;nextButton.onclick=()=>{d.close();next()};
+  allButton.onclick=()=>{
+    if(allButton.dataset.open)return;
+    allButton.dataset.open=1;allButton.disabled=true;list.classList.add('full');
+    const frag=document.createDocumentFragment();now.forEach((p,i)=>frag.append(row(p,i+1)));list.replaceChildren(frag);
+    list.querySelector('.me').scrollIntoView({block:'center'});
+  };
+  if(!d.open)d.showModal();d.scrollTop=0;
+};
 
 if(save.stars[save.unlocked]&&save.unlocked<COUNT-1)save.unlocked++;
 load(save.unlocked);
