@@ -183,6 +183,14 @@ button.all{font-size:14px}
 .stop{cursor:pointer}
 .stop.now{animation:stopnow 1.2s ease-in-out infinite}
 @keyframes stopnow{50%{filter:drop-shadow(0 0 9px #ffd45c)}}
+.limit{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.cogs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.cog{width:24px;height:24px;fill:none;stroke:#8a7a5c;stroke-width:7}
+.cog.on{fill:#e5c377;stroke:#6b4d14}
+.cog.extra{fill:#d0402c;stroke:#fff}
+.cog circle{fill:#17140f;stroke:none}
+.limit .fine{color:#8dffb0}.limit .over{color:#ff8a7a;font-weight:bold}
+.limit .pull{font-size:13px;opacity:.8}
 </style>
 </head>
 <body>
@@ -1114,6 +1122,19 @@ levelMap=function(){
   row.children[0].onclick=()=>{$('dlg').close();clearInterval(clock);stopRun();mode='endless';streak=0;playRandom()};
   row.children[1].onclick=()=>{$('dlg').close();stopRun();startRace()};
   $('dlg').querySelector('h2').after(row);
+};
+
+/* dismantling vaults: draw how many parts may stay connected */
+const renderBeforeCount=render;
+render=function(res){
+  renderBeforeCount(res);
+  if(L.mode!=='remove')return;
+  const tray=$('tray'),out='<span class="pull">להוציא: '+usedCount()+' מתוך '+L.max+'</span>';
+  if(!L.spring){tray.innerHTML=out;return}
+  const now=run(L,placed,removed).powered,over=now>L.spring;
+  let gears='';
+  for(let i=0;i<Math.max(now,L.spring);i++)gears+='<svg viewBox="-50 -50 100 100" class="cog'+(i>=L.spring?' extra':i<now?' on':'')+'" aria-hidden="true"><path d="'+GEAR+'"/><circle r="12"/></svg>';
+  tray.innerHTML='<div class="limit"><b>מותר שיישארו מחוברים: עד '+L.spring+'</b><div class="cogs">'+gears+'</div><span class="'+(over?'over':'fine')+'">עכשיו מחוברים: '+now+(over?' · יותר מדי ב־'+(now-L.spring):' · בסדר')+'</span>'+out+'</div>';
 };
 
 if(save.stars[save.unlocked]&&save.unlocked<COUNT-1)save.unlocked++;
