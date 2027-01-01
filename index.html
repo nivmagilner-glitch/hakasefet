@@ -165,6 +165,8 @@ dialog{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:a
 html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 main{overflow-x:clip;min-width:0}
 #bg,#flash,#lamp{max-width:100%}
+.wanted{animation:wanted 1.2s ease-in-out infinite}
+@keyframes wanted{50%{opacity:.35}}
 </style>
 </head>
 <body>
@@ -180,7 +182,7 @@ main{overflow-x:clip;min-width:0}
 <button id="undo">ביטול מהלך</button>
 <button id="oil">טיפת שמן</button>
 <button id="reset">מהתחלה</button>
-<button id="hint">רמז (★−)</button>
+<button id="hint">רמז (עולה ★)</button>
 <button id="go" class="gold">הפעל</button>
 </div>
 </main>
@@ -220,7 +222,7 @@ function run(L,placed,removed=[]){
   for(const c of powered) if(!jam&&board[c].t==='G'&&[0,1,2,3].some(d=>L.magnets.includes(near(L,c,d))))jam={why:'magnet',at:c};
   const cut=powered.filter(c=>(L.laser||[]).includes(c));
   if(!jam&&cut.length>1)jam={why:'laser',at:cut[1]};
-  let why=jam?jam.why:!(L.l in dirs)?'open':L.spring&&powered.length>L.spring?'spring':dirs[L.l]!==L.dir?'dir':Object.keys(L.pins||{}).some(c=>dirs[c]!==L.pins[c])?'pin':null;
+  let why=jam?jam.why:!(L.l in dirs)?'open':L.spring&&powered.length>L.spring?'spring':dirs[L.l]!==L.dir?'dir':Object.keys(L.pins||{}).some(c=>dirs[c]!==L.pins[c])?(Object.keys(L.pins).some(c=>c in dirs&&dirs[c]!==L.pins[c])?'pin':'pinEmpty'):null;
   return {ok:!why,why,at:jam?jam.at:null,dirs,dist,board,powered:powered.length};
 }
 
@@ -353,18 +355,18 @@ const LEVELS=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('XF1nE6GY9
 const COUNT=LEVELS.length;
 const RIVALS=[['שועל הלילה',16000],['מאיה ברזל',11500],['הפרופסור',7800],['אורי מפתחות',4800],['הצל',2600],['נועה קוד',1400],['דוד זהב',900],['תמר שקט',600],['המתלמד',250]];
 const TIPS={'':'הניחו חלקים כדי להעביר את הסיבוב מהמנוע (אדום) אל המנעול. בוחרים חלק ואז משבצת. לחיצה על חלק בלוח מחזירה אותו.',
-pin:'פינים (טבעת עם חץ): חייבים להניח עליהם חלק, והוא חייב להסתובב בכיוון החץ. מספר החלקים מוגבל.',
+pin:'עיגול סגול: חובה לשים עליו חלק, והוא צריך להסתובב כמו החץ הקטן. ✓ טוב, ✗ הפוך.',
 laser:'קו לייזר: רק חלק אחד שמסתובב מותר על הקו.',
 motor2:'שני מנועים: גם מנוע 2 חייב להיות מחובר, ולהסתובב בכיוון החץ שלו.',
 portal:'פורטל: שני הגלגלים הכחולים מחוברים זה לזה, באותו כיוון.',
 rust:'חלקים חלודים תקועים במקומם. אפשר לנצל אותם או לעקוף אותם.',
 rods:'שני גלגלים שנוגעים מסתובבים הפוך. מוט פליז שומר על הכיוון. הכפתור העגול שעל מוט מסובב אותו. לחיצה על חלק בלוח מחזירה אותו למגש. החץ במנעול מראה לאן הוא צריך להסתובב.',
-spring:'לקפיץ המנוע יש כוח מוגבל: שימו לב למספר החלקים שמותר להניע.',
+spring:'למנוע יש כוח מוגבל. למעלה כתוב כמה חלקים הוא יכול להניע.',
 magnet:'ליד מגנט גלגל ברזל נתקע. מוט פליז עובד כרגיל.',
 remove:'המנגנון בנוי אבל תקוע. לחצו על חלקים כדי לפרק אותם, עד שהוא יעבוד.',
 table:'משבצת עם חצים מסתובבת רבע סיבוב (עם כיוון השעון) ברגע ההפעלה.',
 oil:'חלק חלוד אחד חוסם הכול. לחצו על "טיפת שמן" ואז עליו כדי לפרק אותו.'};
-const WHY={open:'הכוח לא הגיע למנעול.',dir:'המנעול הסתובב לכיוון הלא נכון.',jam:'המנגנון נתקע: גלגל מקבל סיבוב משני כיוונים הפוכים.',magnet:'המגנט תפס גלגל ברזל.',pin:'פין אחד לא קיבל סיבוב בכיוון הנכון.',laser:'שני חלקים מסתובבים על קו הלייזר. מותר רק אחד.',spring:'הקפיץ חלש מדי: יותר מדי חלקים בתנועה.'};
+const WHY={open:'הכוח לא הגיע למנעול.',dir:'המנעול הסתובב לכיוון הלא נכון.',jam:'המנגנון נתקע: גלגל מקבל סיבוב משני כיוונים הפוכים.',magnet:'המגנט תפס גלגל ברזל.',pin:'פין אחד מסתובב בכיוון הלא נכון.',pinEmpty:'העיגול הסגול עוד לא מחובר. שימו עליו חלק.',laser:'שני חלקים מסתובבים על קו הלייזר. מותר רק אחד.',spring:'הקפיץ חלש מדי: יותר מדי חלקים בתנועה.'};
 const $=id=>document.getElementById(id);
 let save={name:'',score:500,unlocked:0,stars:[]};
 try{Object.assign(save,JSON.parse(localStorage.getItem('vault')||'{}'))}catch(e){}
@@ -471,14 +473,14 @@ function draw(res){
 
 function render(res){
   draw(res);
-  $('title').textContent=`שלב ${n+1}/${COUNT}`+(L.spring?` · קפיץ: ${L.spring} חלקים`:'');
-  $('alarms').innerHTML=[0,1,2].map(i=>`<span class="lamp ${i<alarms?'on':''}"></span>`).join('');
+  $('title').textContent=`שלב ${n+1}/${COUNT}`+(L.spring?` · להניע עד ${L.spring}`:'');
+  $('alarms').innerHTML='<small>אזעקה </small>'+[0,1,2].map(i=>`<span class="lamp ${i<alarms?'on':''}"></span>`).join('');
   const tray=$('tray');tray.innerHTML='';
   if(L.mode==='build'){
-    const slot=(t,i,cls)=>{const b=document.createElement('button');b.className='slot '+cls+(sel===i?' sel':'');b.innerHTML=t?icon(t):'שמור';b.setAttribute('aria-label',{G:'גלגל',I:'מוט ישר',L:'מוט זווית'}[t]||'מקום שמור');return b};
+    const slot=(t,i,cls)=>{const b=document.createElement('button');b.className='slot '+cls+(sel===i?' sel':'');b.innerHTML=t?icon(t):'הצידה';b.setAttribute('aria-label',{G:'גלגל',I:'מוט ישר',L:'מוט זווית'}[t]||'מקום שמור');return b};
     queue.slice(0,5).split('').forEach((t,i)=>{const b=slot(t,i,'');b.onclick=()=>{sel=i;oiling=false;render()};tray.append(b)});
     const h=slot(held,'h','hold');h.onclick=keep;tray.append(h);
-    const s=document.createElement('span');s.id='count';s.textContent=`בלוח: ${usedCount()} מתוך ${L.max} · במלאי: ${queue.length}`;tray.append(s);
+    const s=document.createElement('span');s.id='count';s.textContent=`הנחתם ${usedCount()} מתוך ${L.max} חלקים · מחכים בתור: ${queue.length}`;tray.append(s);
   }else tray.textContent=`מצב פירוק · פורקו ${usedCount()} מתוך ${L.max}`;
   $('oil').style.display=L.oil?'':'none';$('oil').disabled=removed.length>0;
   $('undo').disabled=!hist.length;
@@ -493,7 +495,7 @@ function keep(){
   if(busy)return;
   if(typeof sel==='number'){snapshot();const t=queue[sel];queue=queue.slice(0,sel)+queue.slice(sel+1);const old=held;held=t;if(old)queue=old+queue;sel=null;beep(300)}
   else if(held)sel='h';
-  else say('בוחרים חלק ואז לוחצים "שמור" כדי לשים אותו בצד.');
+  else say('בוחרים חלק ואז לוחצים "הצידה" כדי לשמור אותו לאחר כך.');
   render();
 }
 $('board').onclick=e=>{
@@ -530,7 +532,7 @@ $('go').onclick=()=>{
   wait(last*STEPMS+1300,()=>{
     if(res.ok)return win();
     alarms++;say(WHY[res.why]);fault(res);if(res.at!==null){const [x,y]=center(res.at);burst(x,y,45,['#ff5a2e','#ffd34d','#777'],6)}$('safe').classList.add('alarm');beep(110,.5,'sawtooth',0,.08);
-    $('alarms').children[alarms-1].classList.add('on');
+    $('alarms').querySelectorAll('.lamp')[alarms-1].classList.add('on');
     wait(1600,()=>{$('safe').className='';busy=false;if(alarms>=3)lose();else render()});
   });
 };
@@ -629,7 +631,7 @@ $('hint').onclick=()=>{
 /* a small button that turns a rod */
 function rotators(){
   if(L.mode!=='build')return;
-  for(const c in placed)if(placed[c].t!=='G')boardEl(c).insertAdjacentHTML('beforeend','<g data-rot="'+c+'" transform="translate(27 27)" role="button" aria-label="סיבוב"><circle r="22" fill="#f0d28a" stroke="#1c1408" stroke-width="3"/><path d="M-9 5A10 10 0 1 1 7 7M2 11L8 7L3 1" fill="none" stroke="#1c1408" stroke-width="4"/></g>');
+  for(const c in placed)if(placed[c].t!=='G')boardEl(c).insertAdjacentHTML('beforeend','<g data-rot="'+c+'" role="button" aria-label="סיבוב"><rect x="-2" y="12" width="49" height="35" rx="7" fill="#f0d28a" stroke="#1c1408" stroke-width="3"/><text x="22" y="37" text-anchor="middle" font-size="19" font-weight="bold" fill="#1c1408" direction="rtl">סובב</text></g>');
 }
 
 /* 2: direction arrows while building (levels 1-7) */
@@ -640,7 +642,7 @@ function arrows(){
     if(+c===L.m||+c===L.l)continue;
     const g=boardEl(c);if(!g)continue;
     const bad=res.why==='jam'&&res.at===+c;
-    g.insertAdjacentHTML('beforeend','<g pointer-events="none" transform="translate(-28 28)"><circle r="17" fill="'+(bad?'#c0301f':'#10210f')+'" stroke="'+(bad?'#fff':'#8dffb0')+'" stroke-width="3"/><g transform="scale('+res.dirs[c]*.65+' .65)" fill="none" stroke="#fff" stroke-width="5"><path d="M-13 8A15 15 0 1 1 13 8"/><path d="M4 7L14 10L18 0"/></g></g>');
+    g.insertAdjacentHTML('beforeend','<g pointer-events="none" transform="translate(-28 28)"><circle r="17" fill="'+(bad?'#c0301f':'#000')+'" fill-opacity="'+(bad?1:.55)+'"/><g transform="scale('+res.dirs[c]*.65+' .65)" fill="none" stroke="#fff" stroke-width="5"><path d="M-13 8A15 15 0 1 1 13 8"/><path d="M4 7L14 10L18 0"/></g></g>');
   }
 }
 
@@ -671,11 +673,11 @@ const baseRender=render;
 render=function(res){baseRender(res);if(!res){ghosts();rotators();arrows();guideHand()}else hand.style.display='none'};
 
 /* 4: the broken part says what is wrong with it */
-const SAYS={jam:'דוחפים אותי לשני כיוונים הפוכים!',magnet:'המגנט תפס אותי!',dir:'הסתובבתי לכיוון הלא נכון',pin:'הפין הזה לא קיבל את הכיוון שלו',open:'לא הגיע אליי כוח',laser:'שניים על קו הלייזר!',spring:'הקפיץ לא מצליח להניע כל כך הרבה'};
+const SAYS={jam:'דוחפים אותי לשני כיוונים הפוכים!',magnet:'המגנט תפס אותי!',dir:'הסתובבתי לכיוון הלא נכון',pin:'אני מסתובב הפוך מהחץ',pinEmpty:'חסר כאן חלק מחובר!',open:'לא הגיע אליי כוח',laser:'שניים על קו הלייזר!',spring:'הקפיץ לא מצליח להניע כל כך הרבה'};
 const bubble=document.createElement('div');bubble.id='bubble';document.body.append(bubble);
 function faultCell(res){
   if(res.at!==null)return res.at;
-  if(res.why==='pin')return +Object.keys(L.pins).find(c=>res.dirs[c]!==L.pins[c]);
+  if(res.why==='pin'||res.why==='pinEmpty')return +Object.keys(L.pins).find(c=>res.dirs[c]!==L.pins[c]&&(res.why==='pin'?c in res.dirs:!(c in res.dirs)));
   return L.l;
 }
 function clearFault(){bubble.style.display='none';document.querySelectorAll('.blink').forEach(e=>e.classList.remove('blink'))}
@@ -760,6 +762,47 @@ function marks(){
 }
 const renderBeforeMarks=render;
 render=function(res){renderBeforeMarks(res);marks();modeTitle()};
+
+/* pins: say on the board itself what is missing */
+const emptyPins=()=>Object.keys(L.pins||{}).map(Number).filter(c=>!placed[c]&&!L.fixed[c]);
+const label=(text,color)=>'<g pointer-events="none"><rect x="-44" y="16" width="88" height="28" rx="14" fill="'+color+'" stroke="#fff" stroke-width="2"/><text y="37" text-anchor="middle" font-size="19" font-weight="bold" fill="#fff" direction="rtl">'+text+'</text></g>';
+const renderBeforePins=render;
+render=function(res){
+  renderBeforePins(res);
+  if(res)return;
+  for(const c of emptyPins())boardEl(c).insertAdjacentHTML('beforeend','<path class="wanted" pointer-events="none" d="'+GEAR+'" transform="scale(.8)" fill="#b79cff33" stroke="#e3d6ff" stroke-width="5" stroke-dasharray="9 7"/>'+label('שימו כאן','#5b3fb0'));
+  const now=run(L,placed,removed);
+  for(const c in L.pins)if(now.dirs[c]!==undefined&&now.dirs[c]!==L.pins[c])boardEl(c).insertAdjacentHTML('beforeend',label('הפוך!','#a32f22'));
+};
+const goBeforePins=$('go').onclick;
+$('go').onclick=()=>{
+  const missing=emptyPins();
+  if(busy||!missing.length)return goBeforePins();
+  const g=boardEl(missing[0]),[x,y]=center(missing[0]);
+  say('עוד לא מוכן: שימו חלק על העיגול הסגול.');beep(220,.2,'triangle',0,.07);
+  g.classList.add('blink');bubble.textContent='קודם שימו כאן חלק';bubble.style.display='block';
+  const w=bubble.offsetWidth;
+  bubble.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';
+  bubble.style.top=Math.max(6,y-bubble.offsetHeight-34)+'px';
+};
+
+/* names on the two fixed gears, and one line that always says what is still missing */
+const HELP={jam:'נתקע: שני חלקים דוחפים הפוך.',magnet:'גלגל ליד מגנט לא יעבוד. נסו מוט.',dir:'המנעול מסתובב הפוך. החליפו גלגל במוט או להפך.',pin:'חלק על עיגול סגול מסתובב הפוך.',laser:'שני חלקים על קו הלייזר. מותר רק אחד.',spring:'יותר מדי חלקים בתנועה.'};
+const renderBeforeHelp=render;
+render=function(res){
+  renderBeforeHelp(res);
+  if(res)return;
+  boardEl(L.m).insertAdjacentHTML('beforeend',label('מנוע','#8c2a1a'));
+  boardEl(L.l).insertAdjacentHTML('beforeend',label('מנעול','#6b4d14'));
+  const changed=L.mode==='remove'?Object.keys(placed).length<Object.keys(L.start).length:Object.keys(placed).length>0;
+  if(!changed)return;
+  const now=run(L,placed,removed);
+  if(emptyPins().length)say('חסר חלק על העיגול הסגול.');
+  else if(now.why==='open')say('המנעול עוד לא מחובר למנוע.');
+  /* the first seven vaults also say why it will fail; later the player works it out */
+  else if(n<7&&!now.ok)say(HELP[now.why]||HELP.pin);
+  else say('מחובר! לחצו על הגלגל האדום כדי להפעיל.');
+};
 
 /* race and endless vaults, generated on the spot */
 let mode='campaign',raceEnd=0,raceCount=0,streak=0,clock=null;
