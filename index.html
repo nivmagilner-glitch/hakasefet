@@ -25,9 +25,9 @@ button:disabled{opacity:.35;cursor:default}
 #board{display:block;width:100%;max-height:52vh;border-radius:10px;background:#141210}
 #safe.alarm{animation:alarm .25s 4}
 @keyframes alarm{50%{box-shadow:0 0 45px #ff3b22,inset 0 0 30px #ff3b2266;translate:5px 0}}
-.spin{animation:spinup .96s cubic-bezier(.33,0,.67,.33) var(--w) forwards,spin 2.4s linear calc(var(--w) + .96s) infinite}
-@keyframes spinup{to{transform:rotate(calc(var(--d)*72deg))}}
-@keyframes spin{from{transform:rotate(calc(var(--d)*72deg))}to{transform:rotate(calc(var(--d)*432deg))}}
+.spin{animation:spinup 1.92s cubic-bezier(.33,0,.67,.33) var(--w) forwards,spin 2.4s linear calc(var(--w) + 1.92s) infinite}
+@keyframes spinup{12%{transform:rotate(calc(var(--d)*-9deg))}to{transform:rotate(calc(var(--d)*144deg))}}
+@keyframes spin{from{transform:rotate(calc(var(--d)*144deg))}to{transform:rotate(calc(var(--d)*504deg))}}
 .pop{animation:pop .45s ease-out var(--w)}
 @keyframes pop{40%{scale:1.16;filter:brightness(1.7) drop-shadow(0 0 14px #ffc94a)}}
 .ring{animation:ring .7s ease-out var(--w) both}
@@ -376,7 +376,7 @@ let n=0,L,placed,queue,held,sel,removed,hist,alarms=0,busy=false,oiling=false,ti
 
 let audio;
 let away=false;
-function beep(f,d=.06,type='square',at=0,v=.04){if(away||document.hidden)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(Math.max(.0001,v*(save.vol??1)),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function beep(f,d=.06,type='square',at=0,v=.04){if(away||document.hidden)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(Math.max(.0001,v*.45*(save.vol??1)),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)}catch(e){}}
 
 /* particles */
 let bits=[],ticking=false;
@@ -388,7 +388,7 @@ function frame(now){const cv=$('fx'),g=cv.getContext('2d');if(cv.width!==innerWi
   bits=bits.filter(b=>{if(b.orb){const k=Math.max(0,Math.min(1,(now-b.start)/b.ms));for(let i=0;i<9;i++){const t=Math.max(0,k-i*.06);g.globalAlpha=(1-i/9)*.9;g.fillStyle=i?'#ffb52e':'#fff6d0';g.beginPath();g.arc(b.from[0]+(b.to[0]-b.from[0])*t,b.from[1]+(b.to[1]-b.from[1])*t,9-i*.8,0,6.3);g.fill()}return k<1}
     b.x+=b.vx;b.y+=b.vy;b.vy+=b.g;b.vx*=.98;b.life-=b.fade;if(b.life<=0)return false;g.globalAlpha=b.life;g.fillStyle=b.c;g.beginPath();g.arc(b.x,b.y,b.r,0,6.3);g.fill();return true});
   g.globalAlpha=1;if(bits.length)requestAnimationFrame(frame);else{g.clearRect(0,0,cv.width,cv.height);ticking=false}}
-const STEPMS=260;
+const STEPMS=330;
 // energy travels from part to part, one step at a time
 function energize(res){for(const c in res.dist){const d=res.dist[c];if(!d)continue;
   const parent=[0,1,2,3].map(k=>near(L,+c,k)).find(m=>res.dist[m]===d-1)??(L.portals||[]).find(m=>m!==+c);
@@ -529,7 +529,7 @@ $('go').onclick=()=>{
   render(res);say('המנגנון פועל...');
   energize(res);
   const wait=(ms,f)=>timers.push(setTimeout(f,ms));
-  wait(last*STEPMS+1300,()=>{
+  wait(last*STEPMS+2100,()=>{
     if(res.ok)return win();
     alarms++;say(WHY[res.why]);fault(res);if(res.at!==null){const [x,y]=center(res.at);burst(x,y,45,['#ff5a2e','#ffd34d','#777'],6)}$('safe').classList.add('alarm');beep(110,.5,'sawtooth',0,.08);
     $('alarms').querySelectorAll('.lamp')[alarms-1].classList.add('on');
@@ -546,7 +546,7 @@ function win(){
   all.forEach((c,i)=>timers.push(setTimeout(()=>{const [x,y]=center(c);burst(x,y,26,['#fff2b0','#ffc233'],5)},i*50)));
   timers.push(setTimeout(()=>{$('safe').className='open';$('flash').className='on'},1000));
   timers.push(setTimeout(()=>{const r=$('safe').getBoundingClientRect();for(let k=0;k<4;k++)timers.push(setTimeout(()=>burst(r.x+r.width*(.2+.2*k),r.y+r.height*(.35+.3*(k%2)),70,['#ffd94a','#fff6c9','#e89a1c'],9,.22,4),k*220))},2100));
-  [0,.25,.5].forEach(t=>beep(90,.15,'square',t,.1));[523,659,784,1047].forEach((f,i)=>beep(f,.5,'triangle',1.2+i*.13,.08));
+  
   timers.push(setTimeout(()=>ranking(before,'★'.repeat(stars)+'☆'.repeat(3-stars),`+${gain} נקודות`,n<COUNT-1?['לכספת הבאה',()=>load(n+1)]:['סיימתם את כל הכספות!',levelMap]),4000));
 }
 function lose(){
@@ -699,7 +699,7 @@ function fault(res){
 }
 function puff(x,y){const p=document.createElement('div');p.className='puff';p.style.left=x+'px';p.style.top=y+'px';document.body.append(p);
   p.animate([{transform:'scale(.4)',opacity:.8},{transform:'translate('+R(-40,40)+'px,-120px) scale(3.4)',opacity:0}],{duration:1400,easing:'ease-out'}).onfinish=()=>p.remove()}
-function screech(){for(let i=0;i<14;i++)beep(900-i*50+(i%2)*180,.09,'sawtooth',i*.035,.045);beep(60,.6,'square',.45,.09)}
+function screech(){for(let i=0;i<14;i++)beep(900-i*50+(i%2)*180,.09,'triangle',i*.035,.04);beep(60,.6,'sine',.45,.07)}
 addEventListener('pointerdown',clearFault);
 
 /* 9: a part flies from the tray and locks into place */
@@ -891,12 +891,100 @@ addEventListener('pointerdown',()=>{if(away&&!document.hidden)setAway(false)});
 
 /* metal sounds */
 function clank(strength=1){
-  [410,1130,1870,2960].forEach((f,i)=>beep(f*(.96+Math.random()*.08),.28-i*.05,i?'sine':'square',0,.035*strength/(i+1)));
+  [410,1130,1870,2960].forEach((f,i)=>beep(f*(.96+Math.random()*.08),.28-i*.05,i?'sine':'triangle',0,.035*strength/(i+1)));
   if(!away)try{const len=audio.sampleRate*.06,buf=audio.createBuffer(1,len,audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len)**3;
-    const src=audio.createBufferSource(),g=audio.createGain(),hp=audio.createBiquadFilter();src.buffer=buf;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.16*strength*(save.vol??1);src.connect(hp).connect(g).connect(audio.destination);src.start()}catch(e){}
+    const src=audio.createBufferSource(),g=audio.createGain(),hp=audio.createBiquadFilter();src.buffer=buf;hp.type='highpass';hp.frequency.value=1800;g.gain.value=.05*strength*(save.vol??1);src.connect(hp).connect(g).connect(audio.destination);src.start()}catch(e){}
 }
 const clickBeforeSound=$('board').onclick;
 $('board').onclick=e=>{const before=JSON.stringify(placed);clickBeforeSound(e);if(JSON.stringify(placed)!==before)clank()};
+
+/* ---- heavy machinery: sounds with a metal room echo, and gears that strain before they move ---- */
+let room=null,roomFor=null,humming=[];
+function out(source,wet){
+  const node=audio.createBiquadFilter();node.type='lowpass';node.frequency.value=2200;source.connect(node);
+  node.connect(audio.destination);
+  if(!wet)return;
+  if(roomFor!==audio){
+    const len=audio.sampleRate*1.1,ir=audio.createBuffer(2,len,audio.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3.5}
+    room=audio.createConvolver();room.buffer=ir;room.connect(audio.destination);roomFor=audio;
+  }
+  const send=audio.createGain();send.gain.value=wet;node.connect(send).connect(room);
+}
+// one voice: a tone that may slide in pitch, or filtered noise
+function voice({f=200,to=f,type='sine',noise=false,at=0,dur=.2,gain=.1,wet=0,attack=.015,q=1}){
+  if(away||document.hidden||!(save.vol??1))return null;
+  try{
+    audio=audio||new AudioContext();
+    const t=audio.currentTime+at,g=audio.createGain(),level=gain*.35*(save.vol??1);
+    let src;
+    if(noise){
+      const len=Math.ceil(audio.sampleRate*dur),b=audio.createBuffer(1,len,audio.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+      src=audio.createBufferSource();src.buffer=b;
+      const filter=audio.createBiquadFilter();filter.type='bandpass';filter.Q.value=q;
+      filter.frequency.setValueAtTime(f,t);filter.frequency.exponentialRampToValueAtTime(to,t+dur);
+      src.connect(filter).connect(g);
+    }else{
+      src=audio.createOscillator();src.type=type;
+      src.frequency.setValueAtTime(f,t);src.frequency.exponentialRampToValueAtTime(to,t+dur);
+      src.connect(g);
+    }
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    out(g,wet);src.start(t);src.stop(t+dur+.05);
+    return src;
+  }catch(e){return null}
+}
+const thunk=(at=0,s=1)=>{voice({f:120,to:42,at,dur:.28,gain:.28*s,wet:.35});voice({noise:true,f:900,to:300,at,dur:.09,gain:.12*s,wet:.3})};
+const tooth=(at=0,s=1)=>voice({noise:true,f:2600+Math.random()*900,to:1800,at,dur:.035,gain:.09*s,q:3,wet:.25});
+const ring=(f,at=0,s=1)=>[1,2.76,5.4].forEach((m,i)=>voice({f:f*m,at,dur:1.1-i*.3,gain:.05*s/(i+1),wet:.6}));
+
+function stopHum(){humming.forEach(n=>{try{n.stop()}catch(e){}});humming=[]}
+function motorStart(seconds){
+  stopHum();
+  thunk(0,1.2);
+  // the starter strains, then the motor catches and climbs
+  humming=[voice({f:28,to:78,type:'triangle',at:.05,dur:seconds,gain:.05,attack:.7,wet:.2}),
+    voice({f:56,to:158,type:'triangle',at:.05,dur:seconds,gain:.07,attack:.9}),
+    voice({noise:true,f:160,to:700,at:.1,dur:seconds,gain:.05,attack:1,q:.8})].filter(Boolean);
+  // teeth that click faster and faster
+  for(let t=.15,gap=.24;t<seconds;t+=gap,gap=Math.max(.06,gap*.9))tooth(t,.8);
+}
+energize=function(res){
+  for(const c in res.dist){const d=res.dist[c];if(!d)continue;
+    const parent=[0,1,2,3].map(k=>near(L,+c,k)).find(m=>res.dist[m]===d-1)??(L.portals||[]).find(m=>m!==+c);
+    timers.push(setTimeout(()=>orb(center(parent),center(c),STEPMS),(d-1)*STEPMS));
+    timers.push(setTimeout(()=>{const [x,y]=center(c);burst(x,y,14,['#ffe08a','#ff9d2e'],3.2);thunk(0,.55);ring(196+d*22,.02,.7)},d*STEPMS));
+  }
+};
+const goBeforeSound=$('go').onclick;
+$('go').onclick=()=>{
+  const wasBusy=busy;goBeforeSound();
+  if(wasBusy||!busy)return;
+  const last=Math.max(0,...Object.values(run(L,placed,removed).dist));
+  motorStart(last*STEPMS/1000+1.9);
+  if(!save.calm)$('safe').animate([{translate:'0 0'},{translate:'-3px 1px'},{translate:'3px -1px'},{translate:'-2px 0'},{translate:'1px 0'},{translate:'0 0'}],{duration:520});
+};
+const stopRunBeforeSound=stopRun;
+stopRun=function(){stopHum();stopRunBeforeSound()};
+const faultBeforeSound=fault;
+fault=function(res){stopHum();thunk(0,1.4);faultBeforeSound(res)};
+
+/* the door: three bolts, a long creak, a boom and a chime */
+const winBeforeSound=win;
+win=function(){
+  winBeforeSound();
+  [1,1.25,1.45].forEach(t=>{thunk(t+.1,1);ring(330,t+.12,.6)});
+  voice({f:150,to:62,type:'triangle',at:1.75,dur:1.3,gain:.05,attack:.3,wet:.5});
+  voice({noise:true,f:420,to:1300,at:1.75,dur:1.3,gain:.08,attack:.4,q:9,wet:.5});
+  thunk(3,1.1);
+  [523,659,784,1047,1319].forEach((f,i)=>ring(f,3.05+i*.11,.9));
+  timers.push(setTimeout(stopHum,900));
+};
+
+/* small touches on the tray and the rotate button */
+$('tray').addEventListener('click',()=>{tooth(0,1.2);voice({f:520,to:760,dur:.07,gain:.04})});
+$('board').addEventListener('click',e=>{if(e.target.closest('[data-rot]'))[0,.05,.1].forEach(t=>tooth(t,1.3))},true);
 
 if(save.stars[save.unlocked]&&save.unlocked<COUNT-1)save.unlocked++;
 load(save.unlocked);
